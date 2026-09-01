@@ -14,42 +14,42 @@ public class VRGun : MonoBehaviour
 {
     [Header("Ballistics")]
     [Tooltip("Barrel tip. Fires along its +Z. Built from SOCKET_Grip -> SOCKET_Muzzle.")]
-    [SerializeField] Transform muzzle;
-    [SerializeField] LayerMask hitMask = ~0;
-    [SerializeField] float maxDistance = 60f;
-    [SerializeField] int roundsPerMinute = 600;
-    [SerializeField] bool automatic = true;
+    [SerializeField] private Transform muzzle;
+    [SerializeField] private LayerMask hitMask = ~0;
+    [SerializeField] private float maxDistance = 60f;
+    [SerializeField] private int roundsPerMinute = 600;
+    [SerializeField] private bool automatic = true;
 
     [Header("Feedback")]
-    [SerializeField] Animator animator;
-    [SerializeField] GameObject flashParticlesPrefab;
-    [SerializeField] GameObject flashLightPrefab;
-    [SerializeField] Vector3 flashLightOffset;
-    [SerializeField] int flashParticleCount = 5;
-    [SerializeField] float flashLightDuration = 0.03f;
-    [SerializeField] AudioClip fireClip;
-    [SerializeField] Transform ejectionSocket;
-    [SerializeField] GameObject casingPrefab;
-    [SerializeField] GameObject impactPrefab;
+    [SerializeField] private Animator animator;
+    [SerializeField] private GameObject flashParticlesPrefab;
+    [SerializeField] private GameObject flashLightPrefab;
+    [SerializeField] private Vector3 flashLightOffset;
+    [SerializeField] private int flashParticleCount = 5;
+    [SerializeField] private float flashLightDuration = 0.03f;
+    [SerializeField] private AudioClip fireClip;
+    [SerializeField] private Transform ejectionSocket;
+    [SerializeField] private GameObject casingPrefab;
+    [SerializeField] private GameObject impactPrefab;
 
     [Header("Haptics")]
-    [SerializeField] float hapticAmplitude = 0.6f;
-    [SerializeField] float hapticDuration = 0.08f;
+    [SerializeField] private float hapticAmplitude = 0.6f;
+    [SerializeField] private float hapticDuration = 0.08f;
 
     // Hash once at load. Animator.Play(string) hashes on every call.
     static readonly int FireState = Animator.StringToHash("Fire");
 
-    XRGrabInteractable grab;
-    AudioSource audioSource;
-    ParticleSystem flashParticles;
-    Light flashLight;
-    XRBaseControllerInteractor holdingController;
+    private XRGrabInteractable grab;
+    private AudioSource audioSource;
+    private ParticleSystem flashParticles;
+    private Light flashLight;
+    private XRBaseControllerInteractor holdingController;
 
-    float nextFireTime;
-    float lightOffAt;
-    bool triggerHeld;
+    private float nextFireTime;
+    private float lightOffAt;
+    private bool triggerHeld;
 
-    void Awake()
+    private void Awake()
     {
         grab = GetComponent<XRGrabInteractable>();
         audioSource = GetComponent<AudioSource>();
@@ -75,7 +75,7 @@ public class VRGun : MonoBehaviour
         }
     }
 
-    void OnEnable()
+    private void OnEnable()
     {
         grab.activated.AddListener(OnActivated);
         grab.deactivated.AddListener(OnDeactivated);
@@ -83,7 +83,7 @@ public class VRGun : MonoBehaviour
     }
 
     // Mirror of OnEnable. XRI events are UnityEvents: AddListener needs RemoveListener.
-    void OnDisable()
+    private void OnDisable()
     {
         grab.activated.RemoveListener(OnActivated);
         grab.deactivated.RemoveListener(OnDeactivated);
@@ -91,7 +91,7 @@ public class VRGun : MonoBehaviour
         triggerHeld = false;
     }
 
-    void OnActivated(ActivateEventArgs args)
+    private void OnActivated(ActivateEventArgs args)
     {
         triggerHeld = true;
         // Haptics belong to the hand that pulled the trigger, not to "the player".
@@ -99,15 +99,15 @@ public class VRGun : MonoBehaviour
         TryFire();
     }
 
-    void OnDeactivated(DeactivateEventArgs args) => triggerHeld = false;
+    private void OnDeactivated(DeactivateEventArgs args) => triggerHeld = false;
 
-    void OnReleased(SelectExitEventArgs args)
+    private void OnReleased(SelectExitEventArgs args)
     {
         triggerHeld = false;
         holdingController = null;
     }
 
-    void Update()
+    private void Update()
     {
         if (automatic && triggerHeld) TryFire();
 
@@ -116,14 +116,14 @@ public class VRGun : MonoBehaviour
             flashLight.enabled = false;
     }
 
-    void TryFire()
+    private void TryFire()
     {
         if (Time.time < nextFireTime) return;
         nextFireTime = Time.time + 60f / Mathf.Max(1, roundsPerMinute);
         Fire();
     }
 
-    void Fire()
+    private void Fire()
     {
         if (animator != null) animator.Play(FireState, 0, 0f);
         if (flashParticles != null) flashParticles.Emit(flashParticleCount);
@@ -147,7 +147,7 @@ public class VRGun : MonoBehaviour
 
         // Non-alloc by design: Raycast with an out hit allocates nothing.
         if (!Physics.Raycast(muzzle.position, muzzle.forward, out RaycastHit hit,
-                             maxDistance, hitMask, QueryTriggerInteraction.Ignore))
+                maxDistance, hitMask, QueryTriggerInteraction.Ignore))
             return;
 
         if (impactPrefab != null)
