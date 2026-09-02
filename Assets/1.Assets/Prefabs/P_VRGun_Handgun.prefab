@@ -759,9 +759,9 @@ MonoBehaviour:
   flashLightDuration: 0
   fireClip: {fileID: 8300000, guid: 9e9480b4d07646942b555fd43f2a0f71, type: 3}
   ejectionSocket: {fileID: 4822339099046020644}
-  casingPrefab: {fileID: 1492315059354262, guid: b1995a53a949fac4db5722fc1df9efe4,
+  casingPrefab: {fileID: 5639916234837616076, guid: 3f299cce44aeeee49b1ced09089c1843,
     type: 3}
-  impactPrefab: {fileID: 1067471869909948, guid: 5e02303289b3c494e8e185be0fbbd405,
+  impactPrefab: {fileID: 7330240320232260974, guid: a875730c5d23cdb4da9dc5c4a6fee09e,
     type: 3}
   hapticAmplitude: 0.6
   hapticDuration: 0.08

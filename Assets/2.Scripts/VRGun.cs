@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Pool;
 using UnityEngine.XR.Interaction.Toolkit;
 
 /// <summary>
@@ -44,6 +45,8 @@ public class VRGun : MonoBehaviour
     private ParticleSystem flashParticles;
     private Light flashLight;
     private XRBaseControllerInteractor holdingController;
+    private ObjectPool<PooledEffect> casingPool;
+    private ObjectPool<PooledEffect> impactPool;
 
     private float nextFireTime;
     private float lightOffAt;
@@ -73,6 +76,9 @@ public class VRGun : MonoBehaviour
             flashLight = spawned.GetComponent<Light>();
             if (flashLight != null) flashLight.enabled = false;
         }
+
+        casingPool = BuildPool(casingPrefab, 16, 48);
+        impactPool = BuildPool(impactPrefab, 24, 64);
     }
 
     private void OnEnable()
@@ -137,11 +143,8 @@ public class VRGun : MonoBehaviour
         if (fireClip != null) audioSource.PlayOneShot(fireClip);
         if (holdingController != null) holdingController.SendHapticImpulse(hapticAmplitude, hapticDuration);
 
-        // ponytail: casings and impacts are Instantiate'd, not pooled - the pack's own
-        // CasingScript/ImpactScript destroy them. Pool these if you hold the trigger for
-        // long bursts and the profiler shows GC spikes.
-        if (casingPrefab != null && ejectionSocket != null)
-            Instantiate(casingPrefab, ejectionSocket.position, ejectionSocket.rotation);
+        if (ejectionSocket != null)
+            Spawn(casingPool, ejectionSocket.position, ejectionSocket.rotation);
 
         if (muzzle == null) return;
 
@@ -150,12 +153,48 @@ public class VRGun : MonoBehaviour
                 maxDistance, hitMask, QueryTriggerInteraction.Ignore))
             return;
 
-        if (impactPrefab != null)
-            Instantiate(impactPrefab, hit.point, Quaternion.LookRotation(hit.normal));
+        Spawn(impactPool, hit.point, Quaternion.LookRotation(hit.normal));
 
         // Colliders often sit on a child, so search upwards for the shootable.
         IShootable shootable = hit.collider.GetComponentInParent<IShootable>();
         if (shootable != null) shootable.Hit(hit.point, hit.normal);
+    }
+
+    /// <summary>
+    /// One pool per effect prefab. The effect returns itself through PooledEffect.Finished,
+    /// so nothing here has to track what is still alive.
+    /// </summary>
+    private ObjectPool<PooledEffect> BuildPool(GameObject prefab, int capacity, int max)
+    {
+        if (prefab == null) return null;
+
+        ObjectPool<PooledEffect> pool = null;
+        pool = new ObjectPool<PooledEffect>(
+            createFunc: () =>
+            {
+                PooledEffect fx = Instantiate(prefab).GetComponent<PooledEffect>();
+                // Park it inactive: Get() positions it first, then activates, so the
+                // launch impulse in OnEnable fires from the right place.
+                fx.gameObject.SetActive(false);
+                fx.Finished += e => pool.Release(e);
+                return fx;
+            },
+            actionOnRelease: fx => fx.gameObject.SetActive(false),
+            actionOnDestroy: fx => Destroy(fx.gameObject),
+            collectionCheck: true,
+            defaultCapacity: capacity,
+            maxSize: max);
+
+        return pool;
+    }
+
+    /// Position before activating - OnEnable is where the impulse and the particles fire.
+    private static void Spawn(ObjectPool<PooledEffect> pool, Vector3 position, Quaternion rotation)
+    {
+        if (pool == null) return;
+        PooledEffect fx = pool.Get();
+        fx.transform.SetPositionAndRotation(position, rotation);
+        fx.gameObject.SetActive(true);
     }
 }
 
