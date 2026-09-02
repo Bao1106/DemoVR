@@ -34,7 +34,6 @@ public class TargetSpawner : MonoBehaviour
     {
         GameObject g = Instantiate(targetPrefab, transform);
         Target t = g.transform.Find("Target").GetComponent<Target>();
-        Debug.LogError("Create Target Successful");
         t.Finished += OnTargetFinished;   // subscribe ONCE, at creation, not on every Get
         return t;
     }
@@ -55,7 +54,6 @@ public class TargetSpawner : MonoBehaviour
         Target t = pool.Get();
         t.transform.SetPositionAndRotation(p.position, p.rotation);  // one call, not two
         alive.Add(t);
-        Debug.LogError("Spawn Target Successful");
     }
 
     private void OnTargetFinished(Target t)

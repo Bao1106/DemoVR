@@ -77,7 +77,5 @@ public class GameManager : MonoBehaviour
 
         GameEvents.RaiseTargetHit(worldPos, points);
         GameEvents.RaiseScoreChanged(score, combo);
-        
-        Debug.Log($"Score {score}  (+{points}, combo x{combo})");
     }
 }
