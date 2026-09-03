@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -17,18 +18,25 @@ public class HudView : MonoBehaviour
     private int lastCombo = -1; 
     private int lastSeconds = -1;
 
+    private void Start()
+    {
+        scoreText.SetText("Score: {0}", 0);
+        comboText.SetText("Combo: x{0}", 0);
+        timeText.SetText("Time: {0}s", 0);
+    }
+
     public void Render(ScoreModel m)
     {
         if (m.Score != lastScore)
         {
             lastScore = m.Score;
-            scoreText.SetText("{0}", m.Score);   // zero-alloc overload: no "..." + score
+            scoreText.SetText("Score: {0}", m.Score);   // zero-alloc overload: no "..." + score
         }
 
         if (m.Combo != lastCombo)
         {
             lastCombo = m.Combo;
-            comboText.SetText("x{0}", m.Combo);
+            comboText.SetText("Combo: x{0}", m.Combo);
         }
 
         // Time changes every frame but the DISPLAY only changes once per second.
@@ -36,7 +44,7 @@ public class HudView : MonoBehaviour
         if (seconds != lastSeconds)
         {
             lastSeconds = seconds;
-            timeText.SetText("{0}", seconds);
+            timeText.SetText("Time: {0}s", seconds);
         }
 
         if (gameOverPanel.activeSelf != m.RoundOver)
